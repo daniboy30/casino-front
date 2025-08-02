@@ -1,0 +1,71 @@
+<div class="relative rounded-3xl border border-neutral-800 max-w-[420px] min-w-[340px] aspect-[16/9] overflow-visible shadow-xl bg-[#18181B] flex flex-col items-center group transition-all">
+
+  <!-- Cantidad jugadores mini badge -->
+  <div class="absolute top-2 left-2 z-30">
+    <div class="flex items-center bg-[#22252bcf] backdrop-blur-md px-2 py-0.5 rounded-lg shadow text-neutral-200 font-semibold text-[11px] gap-1 border border-neutral-700/60">
+      <svg class="w-3.5 h-3.5 fill-neutral-400" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" stroke="#e6b86a" stroke-width="1.4" fill="none"/>
+        <circle cx="12" cy="12" r="5" fill="#e6b86a" opacity="0.18"/>
+      </svg>
+      {{ room.players.length }}/7
+    </div>
+  </div>
+
+  <!-- Status badge pequeño -->
+  <div class="absolute top-2 right-2 z-30">
+    <span
+      [ngClass]="{
+        'bg-emerald-900/70 text-emerald-200': room.status==='waiting_players',
+        'bg-yellow-900/60 text-yellow-200': room.status==='waiting_start' || room.status==='full',
+        'bg-red-900/70 text-red-200': room.status==='in_game'
+      }"
+      class="px-2 py-0.5 rounded-full text-[11px] font-bold shadow border border-neutral-700/60"
+      style="min-width:68px;text-align:center;letter-spacing:0.03em;"
+    >
+      {{ room.status | uppercase }}
+    </span>
+  </div>
+
+  <!-- Fondo -->
+  <div class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden rounded-3xl">
+    <img
+      *ngIf="imgUrl"
+      [src]="imgUrl"
+      class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none blur-xl scale-110 z-0"
+      aria-hidden="true"
+      alt=""
+      draggable="false"
+      loading="lazy"
+    />
+    <img
+      *ngIf="imgUrl"
+      [src]="imgUrl"
+      class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none z-10"
+      alt="Fondo sala"
+      draggable="false"
+      loading="lazy"
+    />
+
+    <!-- Nombre de la sala centrado pequeño -->
+    <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 w-full flex justify-center">
+      <span class="bg-neutral-900/65 border border-neutral-800/60 backdrop-blur-sm px-3 py-1 rounded-lg font-bold text-neutral-100 text-base font-sans shadow text-center max-w-[85%] truncate">
+        {{ room.name }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Botón pequeño -->
+  <button
+    class="absolute z-30 -right-3 -bottom-3 bg-[#22252b] hover:bg-neutral-800 transition p-1.5 rounded-full shadow-xl flex items-center justify-center cursor-pointer border border-neutral-700 hover:border-blue-500"
+    (click)="join.emit()"
+    aria-label="Unirse"
+    type="button"
+    style="box-shadow: 0 3px 10px 0 #0006; width:36px;height:36px;"
+  >
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+      <circle cx="12" cy="12" r="10" fill="none" stroke="#e6b86a" stroke-width="1.4"/>
+      <rect x="11" y="7" width="2" height="10" rx="1" fill="#e6b86a" opacity="0.7"/>
+      <rect x="7" y="11" width="10" height="2" rx="1" fill="#e6b86a" opacity="0.7"/>
+    </svg>
+  </button>
+</div>

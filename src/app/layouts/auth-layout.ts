@@ -1,4 +1,3 @@
-// auth-layout.ts
 import { Component, inject } from '@angular/core';
 import { RouterOutlet, RouterLink } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
@@ -12,14 +11,16 @@ import { AuthService } from '../core/services/auth.service';
 })
 export class AuthLayout {
   private auth = inject(AuthService);
-  user$ = this.auth.userChanges$;
+  user$ = this.auth.userChanges$; // Observable<User | null>
 
   logout() {
     this.auth.logout().subscribe();
   }
 
-  /** Nombre completo capitalizado */
+  /** Nombre completo capitalizado (solo primer nombre y primer apellido) */
   getName(name?: string | null): string {
-    return name ? name.toUpperCase() : '...';
+    if (!name) return '...';
+    const [first, ...rest] = name.trim().split(' ');
+    return [first, rest[0] ?? ''].join(' ').toUpperCase();
   }
 }

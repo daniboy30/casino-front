@@ -2,65 +2,84 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import {
-  CreateRoomRequest,
-  RoomResponse,
-  RoomsListResponse,
-  RoomStatusResponse,
-  RoomJoinResponse, GameStartResponse,
+  CreateRoomDto,
+  JoinRoomDto,
+  RoomResponseDto, StartGameResponse
 } from '../../shared/models/room.model';
-import { Observable } from 'rxjs';
+import { Observable, BehaviorSubject } from 'rxjs';
+import { tap, map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class RoomService {
   #http = inject(HttpClient);
 
-  getRooms(): Observable<RoomsListResponse> {
-    return this.#http.get<RoomsListResponse>(`${environment.apiBaseUrl}/rooms`);
+  private _rooms$ = new BehaviorSubject<RoomResponseDto[]>([]);
+  public rooms$ = this._rooms$.asObservable();
+
+  private _currentRoom$ = new BehaviorSubject<RoomResponseDto | null>(null);
+  public currentRoom$ = this._currentRoom$.asObservable();
+
+  fetchAvailableRooms(): Observable<RoomResponseDto[]> {
+    return this.#http
+      .get<{ data: RoomResponseDto[] }>(`${environment.apiBaseUrl}/rooms/available`)
+      .pipe(
+        map(res => res.data),
+        tap(rooms => this._rooms$.next(rooms))
+      );
   }
 
-  createRoom(payload: CreateRoomRequest): Observable<RoomResponse> {
-    return this.#http.post<RoomResponse>(`${environment.apiBaseUrl}/rooms`, payload, {
-      withCredentials: true,
-    });
+  createRoom(data: CreateRoomDto): Observable<RoomResponseDto> {
+    return this.#http
+      .post<{ data: RoomResponseDto }>(`${environment.apiBaseUrl}/rooms/create`, data)
+      .pipe(
+        map(res => res.data),
+        tap(room => this._currentRoom$.next(room))
+      );
   }
 
-  joinRoom(roomId: string): Observable<RoomJoinResponse> {
-    return this.#http.post<RoomJoinResponse>(
-      `${environment.apiBaseUrl}/rooms/${roomId}/join`,
-      {},
-      { withCredentials: true }
+  joinRoom(data: JoinRoomDto): Observable<RoomResponseDto> {
+    return this.#http
+      .post<{ data: RoomResponseDto }>(`${environment.apiBaseUrl}/rooms/join`, data)
+      .pipe(
+        map(res => res.data),
+        tap(room => this._currentRoom$.next(room))
+      );
+  }
+
+  fetchCurrentRoom(roomId: string): Observable<RoomResponseDto> {
+    return this.#http
+      .get<{ data: RoomResponseDto }>(`${environment.apiBaseUrl}/rooms/current?roomId=${roomId}`)
+      .pipe(
+        map(res => res.data),
+        tap(room => this._currentRoom$.next(room))
+      );
+  }
+
+  startGame(roomId: string): Observable<StartGameResponse> {
+    return this.#http.post<StartGameResponse>(
+      `${environment.apiBaseUrl}/rooms/start`,
+      { roomId }
     );
   }
 
-  getRoomStatus(roomId: string): Observable<RoomStatusResponse> {
-    return this.#http.get<RoomStatusResponse>(
-      `${environment.apiBaseUrl}/rooms/${roomId}/status`,
-      { withCredentials: true }
-    );
+
+  leaveRoom(data: { roomId: string }): Observable<any> {
+    return this.#http
+      .post<{ success: boolean; message: string }>(`${environment.apiBaseUrl}/rooms/leave`, data);
   }
 
-  startRoom(roomId: string): Observable<GameStartResponse> {
-    return this.#http.post<GameStartResponse>(
-      `${environment.apiBaseUrl}/rooms/${roomId}/start`,
-      {},
-      { withCredentials: true }
-    );
+  deleteRoom(data: { roomId: string }): Observable<any> {
+    return this.#http
+      .post<{ success: boolean; message: string }>(`${environment.apiBaseUrl}/rooms/delete`, data);
   }
 
-
-  leaveRoom(roomId: string): Observable<RoomResponse> {
-    return this.#http.post<RoomResponse>(
-      `${environment.apiBaseUrl}/rooms/${roomId}/leave`,
-      {},
-      { withCredentials: true }
-    );
+  get roomsSnapshot(): RoomResponseDto[] {
+    return this._rooms$.value;
+  }
+  get currentRoomSnapshot(): RoomResponseDto | null {
+    return this._currentRoom$.value;
   }
 
-  cancelRoom(roomId: string): Observable<RoomResponse> {
-    return this.#http.post<RoomResponse>(
-      `${environment.apiBaseUrl}/rooms/${roomId}/cancel`,
-      {},
-      { withCredentials: true }
-    );
-  }
+  clearRooms() { this._rooms$.next([]); }
+  clearCurrentRoom() { this._currentRoom$.next(null); }
 }

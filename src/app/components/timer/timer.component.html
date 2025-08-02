@@ -1,0 +1,8 @@
+<div class="timer">
+  <div *ngIf="turnSeatIndex === +currentPlayerId">
+    <div class="chip-timer">{{ timer }}</div>
+  </div>
+  <div *ngIf="turnSeatIndex !== +currentPlayerId">
+    <div class="simple-timer">{{ timer }}</div>
+  </div>
+</div>

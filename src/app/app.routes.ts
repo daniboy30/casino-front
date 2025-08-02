@@ -36,25 +36,14 @@ export const routes: Routes = [
           import('./pages/lobby/lobby').then((m) => m.Lobby),
       },
       {
-        path: 'room-config',
+        path: 'room/:id',
         loadComponent: () =>
-          import('./pages/room-config/room-config').then(
-            (m) => m.RoomConfigComponent
-          ),
-      },
-      {
-        path: 'waiting-room/:id',
-        loadComponent: () =>
-          import('./pages/waiting-room/waiting-room').then(
-            (m) => m.WaitingRoomComponent
-          ),
+          import('./pages/room/room').then((m) => m.Room),
       },
       {
         path: 'game/:id',
         loadComponent: () =>
-          import('./pages/game/game').then(
-            (m) => m.GamePage
-          ),
+          import('./pages/game/game').then((m) => m.GameComponent),
       },
     ],
   },

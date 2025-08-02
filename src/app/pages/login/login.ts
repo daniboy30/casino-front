@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
-import { AuthLoginRequest, AuthLoginResponse } from '../../shared/models/user.model';
+import { AuthLoginRequest } from '../../shared/models/user.model';
 
 @Component({
   selector: 'app-login',
@@ -16,7 +16,7 @@ export class Login {
   loading = false;
   error = '';
   fieldErrors: Record<string, string> = {};
-  registered = false;
+  registered = false; // para mostrar el mensaje de éxito
 
   constructor(
     private fb: FormBuilder,
@@ -30,7 +30,12 @@ export class Login {
     });
 
     this.route.queryParams.subscribe((params) => {
-      this.registered = params['registered'] === 'true';
+      if (params['registered'] === 'true') {
+        this.registered = true;
+        setTimeout(() => {
+          this.registered = false; // Solo borra el mensaje localmente
+        }, 2000); // o el tiempo que quieras mostrar el mensaje
+      }
     });
   }
 
@@ -42,11 +47,8 @@ export class Login {
     const loginData: AuthLoginRequest = this.loginForm.getRawValue();
 
     this.auth.login(loginData).subscribe({
-      next: (res: AuthLoginResponse) => {
+      next: () => {
         this.loading = false;
-        // Guarda el token primero
-        localStorage.setItem('access_token', res.data.token);
-
         this.router.navigate(['/lobby']);
       },
       error: (err) => {
@@ -62,5 +64,4 @@ export class Login {
       },
     });
   }
-
 }

@@ -1,24 +1,64 @@
 @import "tailwindcss";
 
-/* Scrollbar fantasma blanco‑negro */
+/* Scrollbar luxury */
 .rooms-scroll::-webkit-scrollbar {
   width: 8px;
 }
 .rooms-scroll::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);          /* pista tenue */
+  background: rgba(255, 255, 255, 0.04);
   border-radius: 4px;
 }
 .rooms-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.25);          /* pulgar gris‑blanco */
+  background: rgba(255, 255, 255, 0.25);
   border-radius: 4px;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.25); /* glow suave */
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
 }
 .rooms-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.4);           /* un poco más brillante al hover */
+  background: rgba(255, 255, 255, 0.4);
 }
-
-/* Firefox */
 .rooms-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(255,255,255,0.25) rgba(255,255,255,0.04);
 }
+
+@keyframes fadeInOut {
+  0% { opacity: 0; transform: translateY(-15px) scale(.98);}
+  10% { opacity: 1; transform: translateY(0) scale(1);}
+  90% { opacity: 1; transform: translateY(0) scale(1);}
+  100% { opacity: 0; transform: translateY(-10px) scale(.98);}
+}
+.animate-fade-in {
+  animation: fadeInOut 2.8s cubic-bezier(.45,1.4,.54,1.01) both;
+}
+
+.global-alert {
+  pointer-events: auto;
+  padding: 0.85rem 2.2rem;
+  border-radius: 1.2rem;
+  font-size: 1.10rem;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  font-weight: 600;
+  box-shadow: 0 2px 16px 0 #0003;
+  text-align: center;
+  letter-spacing: 0.01em;
+  transition: background .18s;
+  margin: 0 auto;
+  max-width: 90vw;
+}
+
+.global-alert.info {
+  background: rgba(253, 230, 73, 0.97);
+  color: #1a1a1a;
+  border: 1.5px solid #ffe366;
+}
+.global-alert.success {
+  background: linear-gradient(90deg, #30c94e 80%, #20b148 100%);
+  color: #fff;
+  border: 1.5px solid #5ee784;
+}
+.global-alert.error {
+  background: linear-gradient(90deg, #f84454 80%, #b9001e 100%);
+  color: #fff;
+  border: 1.5px solid #ff7585;
+}
+

@@ -1,89 +1,82 @@
 <div class="flex min-h-screen w-full items-center justify-center">
+  <!-- ALERTA flotante arriba -->
+  @if (registered) {
+    <div
+      class="fixed top-8 left-1/2 -translate-x-1/2 px-7 py-3 bg-green-400/95 text-black font-semibold text-lg rounded-xl shadow-2xl z-50 transition-all animate-fade-in"
+      style="min-width:280px; text-align:center;"
+    >
+      ✅ Registro exitoso. Ahora puedes iniciar sesión.
+    </div>
+  }
+
   <form
-    class="w-full max-w-md bg-white/5 backdrop-blur-2xl p-10 md:p-12 rounded-3xl
-           shadow-[0_8px_50px_0px_rgba(255,255,255,0.11)]
-           border border-white/10 flex flex-col gap-8"
+    class="w-full max-w-md bg-black/70 backdrop-blur-sm p-10 md:p-12 rounded-2xl border border-white/10 flex flex-col gap-7"
     autocomplete="off"
     [formGroup]="loginForm"
     (ngSubmit)="onSubmit()"
     novalidate
   >
-    <!-- Mensaje de registro exitoso -->
-    @if (registered) {
-      <div class="text-center text-green-300 font-medium -mt-4">
-        ✅ ¡Registro exitoso! Ahora puedes iniciar sesión.
-      </div>
-    }
+    <div class="flex flex-col items-center gap-3 mb-2">
+      <h2 class="text-3xl md:text-4xl font-extrabold text-white tracking-wide text-center font-serif">
+        Iniciar sesión
+      </h2>
+      <div class="w-12 h-1 rounded-full bg-gradient-to-r from-[#FFD700]/60 via-yellow-200/40 to-transparent"></div>
+    </div>
 
-    <!-- Título Glow -->
-    <h2 class="text-4xl md:text-5xl font-extrabold text-center text-white tracking-widest mb-2 drop-shadow-[0_2px_24px_rgba(255,255,255,0.25)]">
-      Iniciar sesión
-    </h2>
-
-    <!-- Email -->
     <div class="flex flex-col gap-1.5">
       <label for="email" class="text-sm font-semibold text-white/80">Correo electrónico</label>
       <input
         id="email"
         type="email"
         formControlName="email"
-        class="rounded-xl px-4 py-3 bg-white/10 border border-white/20
-               focus:border-white/70 focus:ring-2 focus:ring-white/25 text-white
-               placeholder:text-white/20 outline-none transition-all backdrop-blur"
+        class="rounded-lg px-4 py-3 bg-black/70 border border-white/20
+               focus:border-[#FFD700] focus:ring-2 focus:ring-[#FFD700]/20 text-white
+               placeholder:text-white/30 outline-none transition-all"
         placeholder="Correo electrónico"
         autocomplete="username"
       />
       @if (fieldErrors['email']) {
-        <span class="text-xs text-red-400 mt-0.5 drop-shadow-[0_0_16px_rgba(255,50,60,0.65)]">
-          • {{ fieldErrors['email'] }}
-        </span>
+        <span class="text-xs text-red-400 mt-0.5">• {{ fieldErrors['email'] }}</span>
       }
     </div>
 
-    <!-- Password -->
     <div class="flex flex-col gap-1.5">
       <label for="password" class="text-sm font-semibold text-white/80">Contraseña</label>
       <input
         id="password"
         type="password"
         formControlName="password"
-        class="rounded-xl px-4 py-3 bg-white/10 border border-white/20
-               focus:border-white/70 focus:ring-2 focus:ring-white/25 text-white
-               placeholder:text-white/20 outline-none transition-all backdrop-blur"
+        class="rounded-lg px-4 py-3 bg-black/70 border border-white/20
+               focus:border-[#FFD700] focus:ring-2 focus:ring-[#FFD700]/20 text-white
+               placeholder:text-white/30 outline-none transition-all"
         placeholder="••••••••"
         autocomplete="current-password"
       />
       @if (fieldErrors['password']) {
-        <span class="text-xs text-red-400 mt-0.5 drop-shadow-[0_0_16px_rgba(255,50,60,0.65)]">
-          • {{ fieldErrors['password'] }}
-        </span>
+        <span class="text-xs text-red-400 mt-0.5">• {{ fieldErrors['password'] }}</span>
       }
     </div>
 
-    <!-- Botón Glow -->
     <button
       type="submit"
-      class="mt-2 bg-white/20 text-white font-bold py-3 rounded-2xl
-             shadow-[0_0_48px_0px_rgba(255,255,255,0.19)]
-             border border-white/20 hover:bg-white/30 transition-all tracking-wider
-             disabled:opacity-50 disabled:cursor-not-allowed backdrop-blur-xl"
+      class="mt-1 w-full py-3 bg-black border border-[#FFD700]/70 rounded-xl text-white font-bold tracking-wide transition
+            shadow-[0_0_18px_0_rgba(255,215,0,0.07)]
+            hover:bg-[#FFD700]/10 hover:border-[#FFD700] hover:text-[#FFD700] active:scale-95"
       [disabled]="loading"
     >
       {{ loading ? 'Ingresando…' : 'Entrar' }}
     </button>
 
-    <!-- Enlace a registro -->
     <div class="flex flex-col items-center mt-3">
-      <span class="text-sm text-white/60">¿No tienes cuenta?</span>
+      <span class="text-xs text-white/60">¿No tienes cuenta?</span>
       <a
         routerLink="/register"
-        class="mt-1 font-semibold text-white/80 hover:text-white transition underline underline-offset-4"
+        class="mt-1 font-semibold text-[#FFD700] hover:text-yellow-300 transition underline underline-offset-2"
       >
         Regístrate
       </a>
     </div>
 
-    <!-- Error genérico -->
     @if (error) {
       <div class="mt-4 text-center text-red-400 text-sm max-w-xs mx-auto">
         {{ error }}

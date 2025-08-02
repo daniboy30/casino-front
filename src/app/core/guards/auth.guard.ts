@@ -9,8 +9,7 @@ export const AuthGuard: CanActivateFn = () => {
   const nav = inject(Router);
 
   return service.fetchMe().pipe(
-    map(resp => {
-      const user = resp?.data?.user;
+    map(user => {
       if (user) {
         return true;
       }

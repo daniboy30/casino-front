@@ -1,9 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { AsyncPipe } from '@angular/common';         // <-- importa aquí
+import { AsyncPipe } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
-import { Observable } from 'rxjs';
-import { FetchMeResponse } from '../../shared/models/user.model';
 
 @Component({
   selector: 'app-landing',
@@ -15,7 +13,8 @@ import { FetchMeResponse } from '../../shared/models/user.model';
   templateUrl: './landing.html',
 })
 export class Landing {
-  user$: Observable<FetchMeResponse['data'] | null>;
+  user$;
+
   constructor(private auth: AuthService) {
     this.user$ = this.auth.userChanges$;
     this.auth.fetchMe().subscribe();

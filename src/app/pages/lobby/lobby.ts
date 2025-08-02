@@ -1,56 +1,129 @@
-import { Component, inject } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { RoomService } from '../../core/services/room.service';
-import { Room } from '../../shared/models/room.model';
-import { Observable, interval } from 'rxjs';
-import { switchMap, map, startWith } from 'rxjs/operators';
-import { RoomCardComponent } from '../../components/roomcard/roomcard.component';
-
-interface RoomCardViewModel {
-  id: string;
-  name: string;
-  state: 'waiting' | 'playing' | 'finished' | 'canceled';
-  colors: number;
-  players: number;
-  maxPlayers: number;
-  _original: Room;
-}
+import { WsService } from '../../core/services/ws.service';
+import { RoomResponseDto } from '../../shared/models/room.model';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import {NgClass, NgForOf, NgIf} from '@angular/common';
+import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { RoomCard } from '../../components/room-card/room-card';
 
 @Component({
   selector: 'app-lobby',
   standalone: true,
-  imports: [AsyncPipe, RoomCardComponent, RouterLink],
-  templateUrl: './lobby.html',
+  imports: [NgForOf, RoomCard, NgIf, ReactiveFormsModule, NgClass],
+  templateUrl: './lobby.html'
 })
-export class Lobby {
-  private roomService = inject(RoomService);
-  private router = inject(Router);
+export class Lobby implements OnInit, OnDestroy {
+  rooms: RoomResponseDto[] = [];
+  wsSubs: Subscription[] = [];
+  loading = true;
 
-  rooms$: Observable<RoomCardViewModel[]> = interval(5000).pipe(
-    startWith(0),
-    switchMap(() => this.roomService.getRooms()),
-    map(res =>
-      res.data.map((room: Room) => ({
-        id: room.id,
-        name: room.name,
-        state: room.status,
-        colors: room.cantidadColores,
-        players: [room.hostPlayerId, room.secondPlayerId].filter(Boolean).length,
-        maxPlayers: 2,
-        _original: room,
-      }))
-    )
-  );
+  showDropdown = false;
+  createRoomForm: FormGroup;
+  loadingCreate = false;
+  createRoomError = '';
+  createRoomFieldErrors: Record<string, string> = {};
+  alerts: { text: string; type: 'info' | 'success' | 'error' }[] = [];
+  roomImages: Record<string, string> = {};
 
-  joinRoom(room: RoomCardViewModel) {
-    this.roomService.joinRoom(room.id).subscribe({
-      next: () => {
-        this.router.navigate(['/waiting-room', room.id]);
+  constructor(
+    private roomService: RoomService,
+    private ws: WsService,
+    private router: Router,
+    private fb: FormBuilder,
+    private cdr: ChangeDetectorRef
+  ) {
+    this.createRoomForm = this.fb.group({
+      name: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(30)]],
+    });
+  }
+
+  ngOnInit() {
+    this.ws.joinChannel('lobby');
+    this.fetchRooms();
+    this.wsSubs = [
+      this.ws.on('room:updated', () => this.fetchRooms())
+    ];
+  }
+
+  fetchRooms() {
+    this.loading = true;
+    this.roomService.fetchAvailableRooms().subscribe({
+      next: rooms => {
+        this.rooms = Array.isArray(rooms) ? rooms : [];
+        this.assignRoomImages();
+        this.loading = false;
+        this.cdr.markForCheck();
       },
-      error: (err) => {
-        alert('No se pudo unir a la sala: ' + (err?.error?.message || 'Error'));
+      error: () => {
+        this.rooms = [];
+        this.loading = false;
       }
     });
+  }
+
+  assignRoomImages() {
+    this.roomImages = {};
+    for (const room of this.rooms) {
+      const count = Math.max(0, Math.min(room.players.length, 7));
+      const imgNum = Math.floor(Math.random() * 4) + 1;
+      this.roomImages[room.id] = `/boards/${count}/${imgNum}.png`;
+    }
+  }
+
+  joinRoom(room: RoomResponseDto) {
+    this.roomService.joinRoom({ roomId: room.id }).subscribe({
+      next: res => this.router.navigate(['/room', res.id]),
+      error: err => {
+        this.addAlert(err?.error?.message || 'No se pudo unir a la sala', 'error');
+      }
+    });
+  }
+
+  toggleDropdown() {
+    this.createRoomError = '';
+    this.createRoomFieldErrors = {};
+    this.showDropdown = !this.showDropdown;
+    if (!this.showDropdown) this.createRoomForm.reset();
+  }
+
+  submitCreateRoom() {
+    if (this.createRoomForm.invalid) return;
+    this.loadingCreate = true;
+    this.createRoomError = '';
+    this.createRoomFieldErrors = {};
+    const { name } = this.createRoomForm.value;
+    this.roomService.createRoom({ name }).subscribe({
+      next: res => {
+        this.loadingCreate = false;
+        this.showDropdown = false;
+        this.createRoomForm.reset();
+        this.router.navigate(['/room', res.id]);
+      },
+      error: err => {
+        this.loadingCreate = false;
+        this.createRoomError = '';
+        this.createRoomFieldErrors = {};
+        const data = err.error?.data;
+        if (data?.code === 'E_VALIDATION_ERROR' && Array.isArray(data.messages)) {
+          for (const m of data.messages) {
+            this.createRoomFieldErrors[m.field] = m.message;
+          }
+        } else {
+          this.createRoomError = err?.error?.message || 'Error al crear sala';
+        }
+      }
+    });
+  }
+
+  addAlert(text: string, type: 'info' | 'success' | 'error') {
+    this.alerts.push({ text, type });
+    setTimeout(() => this.alerts.shift(), 3000);
+  }
+
+  ngOnDestroy() {
+    this.ws.leaveChannel('lobby');
+    this.wsSubs.forEach(sub => sub.unsubscribe());
   }
 }
