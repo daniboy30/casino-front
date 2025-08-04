@@ -1,22 +1,23 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import {NgIf} from '@angular/common';
 
 @Component({
   selector: 'app-player-state-icon',
   standalone: true,
   templateUrl: './player-state-icon.component.html',
-  imports: [CommonModule]
+  imports: [
+    NgIf
+  ]
 })
 export class PlayerStateIconComponent {
-  @Input() state: string = '';
+  @Input() state: 'jugando' | 'plantado' | 'bust' | 'bj' = 'jugando';
+  @Input() isTurn: boolean = false;
 
-  getStateIcon(): string {
-    switch(this.state) {
-      case 'jugando': return '+';
-      case 'plantado': return '–';
-      case 'bust': return '💥';
-      case 'bj': return 'BJ';
-      default: return '';
-    }
+  getIcon(): string {
+    if (this.state === 'plantado') return '–';
+    if (this.state === 'bust') return '💥';
+    if (this.state === 'bj') return 'BJ';
+    if (this.isTurn) return '+';
+    return '';
   }
 }

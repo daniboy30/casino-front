@@ -20,22 +20,21 @@ export class GameService {
 
   fetchCurrentGame(gameId: string): Observable<GameResponseDto> {
     return this.http
-      .get<{ data: RoundResponseDto; roomId?: string; hostId?: string }>(
-        `${environment.apiBaseUrl}/games/current?gameId=${gameId}`
-      )
+      .get<{ data: any }>(`${environment.apiBaseUrl}/games/current?gameId=${gameId}`)
       .pipe(
         map((res) => {
           const round = res.data;
           return {
             id: round.gameId,
-            roomId: res.roomId ?? '',
+            roomId: round.roomId ?? '',      // <-- cambia aquí
             status: round.status as 'in_progress' | 'between_rounds' | 'ended',
             currentRound: round,
-            hostId: res.hostId ?? '',
+            hostId: round.hostId ?? '',      // <-- cambia aquí
           } as GameResponseDto;
         })
       );
   }
+
 
 
   startGame(roomId: string): Observable<{ gameId: string }> {

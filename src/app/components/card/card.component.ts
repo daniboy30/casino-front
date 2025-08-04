@@ -1,18 +1,34 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { Card } from '../../shared/models/game.model';
+import { NgIf } from '@angular/common';
 
 @Component({
   selector: 'app-card',
   standalone: true,
   templateUrl: './card.component.html',
-  imports: [CommonModule]
+  imports: [NgIf],
 })
 export class CardComponent {
-  @Input() card!: Card;
+  @Input() valor: string = '';
+  @Input() palo: string = '';
   @Input() side: 'front' | 'back' = 'front';
 
-  getCardImage(): string {
-    return `assets/cards/${this.card.valor}_${this.card.palo}.png`;
+  getImageUrl(valor: string, palo: string): string {
+    const paloMap: Record<string, string> = {
+      'treboles': 'clubs',
+      'diamantes': 'diamonds',
+      'corazones': 'hearts',
+      'picas': 'spades',
+    };
+    const faceMap: Record<string, string> = {
+      'J': 'jack',
+      'Q': 'queen',
+      'K': 'king',
+      'A': 'ace',
+    };
+
+    const valorKey = faceMap[valor] ? faceMap[valor] : valor;
+    const paloKey = paloMap[palo?.toLowerCase?.()] || palo?.toLowerCase?.();
+
+    return `/cards/${valorKey}_of_${paloKey}.png`;
   }
 }

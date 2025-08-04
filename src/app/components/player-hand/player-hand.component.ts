@@ -1,30 +1,23 @@
 import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { CardsStackComponent } from '../cards-stack/cards-stack.component';
-import { PlayerStateIconComponent } from '../player-state-icon/player-state-icon.component';
-import { Card, RoundPlayerResponseDto } from '../../shared/models/game.model';
+import { NgForOf, NgIf } from '@angular/common';
+import { CardComponent } from '../card/card.component';
 
 @Component({
   selector: 'app-player-hand',
   standalone: true,
   templateUrl: './player-hand.component.html',
-  imports: [
-    CommonModule,
-    CardsStackComponent,
-    PlayerStateIconComponent
-  ]
+  imports: [NgForOf, CardComponent],
 })
 export class PlayerHandComponent {
-  @Input() player!: RoundPlayerResponseDto;
-  @Input() currentPlayerId!: string;
-  @Input() turnSeatIndex!: number;
-  @Input() isHost!: boolean;
-  @Input() roundStatus!: 'in_progress' | 'ended';
+  @Input() player: any;
+  @Input() isHost: boolean = false;
+  @Input() isCurrentPlayer: boolean = false;
+  @Input() roundStatus: 'in_progress' | 'ended' = 'in_progress';
 
-  getCardVisibility(): "front" | "back" {
-    return this.isHost || this.roundStatus === 'ended' || this.player.userId === this.currentPlayerId
-      ? 'front'
-      : 'back';
+  showFront(card: any): boolean {
+    // El host siempre ve todo, el propio jugador ve sus cartas, los demás no
+    if (this.isHost) return true;
+    if (this.isCurrentPlayer) return true;
+    return false;
   }
-
 }

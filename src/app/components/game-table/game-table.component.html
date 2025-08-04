@@ -1,65 +1,59 @@
-<div class="relative w-full h-[500px] bg-green-900 rounded-lg p-5 flex flex-col justify-between select-none">
+<!-- Debug Visual arriba a la izquierda -->
+<div class="fixed top-0 left-0 text-yellow-300 bg-black/90 p-2 z-50 text-xs font-mono max-w-xs whitespace-pre pointer-events-none select-text">
+  currentPlayerId: {{ currentPlayerId }}
+  isHost: {{ isHost }}
+  turnSeatIndex: {{ turnSeatIndex }}
+  turnUserId: {{ turnPlayer?.userId }}
+  isCurrentPlayerTurn: {{ isCurrentPlayerTurn }}
+  turnState: {{ turnPlayer?.state }}
+  turnPuntos: {{ turnPlayer?.puntos }}
+  showPrompt: {{ isCurrentPlayerTurn }}
+</div>
 
-  <!-- Top row: jugadores 4 y 5 -->
-  <div class="flex justify-center gap-12 -mb-8 transform translate-x-8 -translate-y-2 -rotate-3">
-    <ng-container *ngFor="let player of players.slice(4,6); let i = index">
-      <div class="flex flex-col items-center relative" [class.shadow-lg]="turnSeatIndex === i + 4" [class.rounded-lg]="turnSeatIndex === i + 4">
-        <app-player-hand
-          [player]="player"
-          [isHost]="isHost"
-          [currentPlayerId]="currentPlayerId"
-          [turnSeatIndex]="turnSeatIndex"
-          [roundStatus]="roundStatus">
-        </app-player-hand>
-        <div class="mt-3 text-white font-serif text-lg text-center drop-shadow-md">
-          <div class="font-semibold">{{ player.nombre }}</div>
-          <div class="text-yellow-300 text-base">{{ player.puntos }}</div>
-        </div>
+<!-- Texto grande en medio arriba -->
+<div class="absolute left-1/2 top-12 -translate-x-1/2 z-20">
+  <div class="rounded-xl border-2 border-yellow-400 bg-black/80 px-12 py-4 text-3xl md:text-4xl font-bold text-white shadow-xl flex items-center justify-center">
+    ES TURNO DE <span class="ml-2 text-yellow-400">{{ turnPlayer?.nombre || '-' }}</span>
+  </div>
+</div>
+
+<!-- Mesa de juego -->
+<div
+  class="relative w-full h-full max-w-[1400px] max-h-[780px] mx-auto rounded-2xl shadow-2xl border-4 border-yellow-400 overflow-hidden flex items-center justify-center"
+  style="background: url('/bg_game.png') center/cover no-repeat;"
+>
+  <!-- PROMPT pedir/plantar SOLO si es su turno -->
+  <app-continue-round-prompt
+    *ngIf="isCurrentPlayerTurn"
+    [player]="turnPlayer"
+    class="absolute left-1/2 top-32 z-50 -translate-x-1/2"
+    (hit)="pedir()"
+    (stand)="plantarse()"
+  ></app-continue-round-prompt>
+
+  <!-- Renderizar todos los jugadores rotados -->
+  @for (player of rotatedPlayers; track player.userId; let i = $index) {
+    <div
+      class="absolute flex flex-col items-center transition-all duration-500"
+      [ngStyle]="{
+        left: seatPositions[i].left,
+        top: seatPositions[i].top,
+        transform: seatPositions[i].transform,
+        zIndex: 10 + i
+      }"
+    >
+      <app-player-hand
+        [player]="player"
+        [isHost]="isHost"
+        [isCurrentPlayer]="player.userId === currentPlayerId"
+        [roundStatus]="roundStatus"
+      ></app-player-hand>
+      <div class="text-center mt-1 font-semibold text-white drop-shadow-xl text-sm md:text-base">
+        {{ player.nombre }}
       </div>
-    </ng-container>
-  </div>
-
-  <!-- Middle row: jugadores 2 y 3 -->
-  <div class="flex justify-center gap-12 -mb-8 transform -translate-x-2">
-    <ng-container *ngFor="let player of players.slice(2,4); let i = index">
-      <div class="flex flex-col items-center relative" [class.shadow-lg]="turnSeatIndex === i + 2" [class.rounded-lg]="turnSeatIndex === i + 2">
-        <app-player-hand
-          [player]="player"
-          [isHost]="isHost"
-          [currentPlayerId]="currentPlayerId"
-          [turnSeatIndex]="turnSeatIndex"
-          [roundStatus]="roundStatus">
-        </app-player-hand>
-        <div class="mt-3 text-white font-serif text-lg text-center drop-shadow-md">
-          <div class="font-semibold">{{ player.nombre }}</div>
-          <div class="text-yellow-300 text-base">{{ player.puntos }}</div>
-        </div>
+      <div *ngIf="player.puntos > 0" class="text-yellow-400 text-center text-lg font-bold mt-1">
+        {{ player.puntos }}
       </div>
-    </ng-container>
-  </div>
-
-  <!-- Bottom row: jugadores 0 y 1 -->
-  <div class="flex justify-center gap-12 transform translate-x-[-32px] translate-y-2 rotate-3">
-    <ng-container *ngFor="let player of players.slice(0,2); let i = index">
-      <div class="flex flex-col items-center relative" [class.shadow-lg]="turnSeatIndex === i" [class.rounded-lg]="turnSeatIndex === i">
-        <app-player-hand
-          [player]="player"
-          [isHost]="isHost"
-          [currentPlayerId]="currentPlayerId"
-          [turnSeatIndex]="turnSeatIndex"
-          [roundStatus]="roundStatus">
-        </app-player-hand>
-        <div class="mt-3 text-white font-serif text-lg text-center drop-shadow-md">
-          <div class="font-semibold">{{ player.nombre }}</div>
-          <div class="text-yellow-300 text-base">{{ player.puntos }}</div>
-        </div>
-      </div>
-    </ng-container>
-  </div>
-
-  <!-- Timer centered bottom -->
-  <div class="absolute bottom-5 left-1/2 transform -translate-x-1/2">
-    <app-timer [currentPlayerId]="currentPlayerId" [turnSeatIndex]="turnSeatIndex"></app-timer>
-  </div>
-
+    </div>
+  }
 </div>

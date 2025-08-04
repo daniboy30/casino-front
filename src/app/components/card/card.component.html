@@ -1,2 +1,6 @@
-<img *ngIf="side === 'front'" [src]="getCardImage()" alt="Card" />
-<img *ngIf="side === 'back'" src="assets/cards/reverse.png" alt="Card back" />
+<ng-container *ngIf="side === 'front' && valor && palo; else back">
+  <img [src]="getImageUrl(valor, palo)" class="w-16 md:w-24 rounded-xl border-2 border-yellow-400 shadow-lg bg-white" draggable="false" />
+</ng-container>
+<ng-template #back>
+  <img src="/cards/back.png" class="w-16 md:w-24 rounded-xl border-2 border-yellow-400 shadow-lg bg-white" draggable="false" />
+</ng-template>

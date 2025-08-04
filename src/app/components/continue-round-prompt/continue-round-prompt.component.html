@@ -1,5 +1,17 @@
-<div class="continue-round-prompt">
-  <div>¿Quieres jugar otra ronda?</div>
-  <button (click)="onContinue(true)">Sí</button>
-  <button (click)="onContinue(false)">No</button>
+<div class="flex flex-col items-center gap-3 bg-black/80 border border-yellow-400 rounded-2xl shadow-xl px-8 py-5 z-50 backdrop-blur-xl">
+  <div class="text-lg md:text-xl font-semibold text-white mb-1 tracking-wider select-none">
+    Decide...
+  </div>
+  <div class="flex gap-6 mt-1">
+    <button
+      (click)="pedir()"
+      class="w-14 h-14 rounded-full flex items-center justify-center bg-yellow-400 hover:bg-yellow-500 shadow-xl text-3xl font-bold transition-all focus:outline-none"
+      style="box-shadow: 0 2px 24px 0 #FFD60070;"
+    >+</button>
+    <button
+      (click)="plantarse()"
+      class="w-14 h-14 rounded-full flex items-center justify-center bg-[#21242c] hover:bg-[#323646] shadow-xl text-3xl font-bold text-white border border-gray-700 transition-all focus:outline-none"
+      style="box-shadow: 0 2px 16px 0 #00000060;"
+    >-</button>
+  </div>
 </div>

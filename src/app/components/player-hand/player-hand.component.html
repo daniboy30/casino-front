@@ -1,15 +1,9 @@
-<div class="player-stack">
-  <div class="card-stack">
-    <app-cards-stack
-      [cards]="player.cartas"
-      [visibility]="getCardVisibility()">
-    </app-cards-stack>
-  </div>
-  <div class="player-info">
-    <div>{{ player.nombre }}</div>
-    <div *ngIf="isHost || roundStatus === 'ended' || player.userId === currentPlayerId">
-      Puntos: {{ player.puntos }}
-    </div>
-    <app-player-state-icon [state]="player.state"></app-player-state-icon>
-  </div>
+<div class="flex gap-[-36px] md:gap-[-48px]">
+  <ng-container *ngFor="let card of player.cartas">
+    <app-card
+      [valor]="card?.valor"
+      [palo]="card?.palo"
+      [side]="showFront(card) && card ? 'front' : 'back'"
+    ></app-card>
+  </ng-container>
 </div>
