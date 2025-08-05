@@ -21,6 +21,11 @@ export class GameComponent implements OnInit, OnDestroy {
   error = '';
   wsSubs: Subscription[] = [];
   gameId: string = '';
+  showWinner = false;
+  winners: string[] = [];
+  continueLoading = false;
+  decisionSent = false;
+  hasVoted = false;
 
   constructor(
     private gameService: GameService,
@@ -30,7 +35,6 @@ export class GameComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    // Obtener el userId de localStorage plano o como objeto
     const userIdPlain = localStorage.getItem('userId');
     if (userIdPlain) {
       this.currentPlayerId = userIdPlain;
@@ -55,10 +59,18 @@ export class GameComponent implements OnInit, OnDestroy {
   loadGame() {
     this.loading = true;
     this.gameService.fetchCurrentGame(this.gameId).subscribe({
-      next: (game) => {
+      next: (game: any) => {
         this.game = game;
-        this.isHost = this.game.hostId === this.currentPlayerId;
+        this.isHost = this.game?.hostId === this.currentPlayerId;
+        this.hasVoted =
+          !!(game.currentRound?.decisions && game.currentRound.decisions[this.currentPlayerId] !== undefined);
+        this.checkWinners();
         this.loading = false;
+
+        // SOLO SI el estado del juego es ended, redirige a lobby
+        if (this.game?.currentRound?.gameStatus === 'ended') {
+          this.router.navigate(['/lobby']);
+        }
       },
       error: () => {
         this.loading = false;
@@ -67,19 +79,37 @@ export class GameComponent implements OnInit, OnDestroy {
     });
   }
 
+
+
+  checkWinners() {
+    this.showWinner = false;
+    this.winners = [];
+    if (!this.game?.currentRound) return;
+    if (this.game.currentRound.status === 'ended') {
+      const winners = this.game.currentRound.players.filter((p: any) => p.ganador);
+      this.winners = winners.map((w: any) => w.nombre?.toUpperCase());
+      this.showWinner = this.winners.length > 0;
+    }
+    this.decisionSent = false;
+  }
+
   subscribeWsEvents() {
-    // Almacena todas las subs para poder limpiarlas en ngOnDestroy
     this.wsSubs.push(
       this.ws.on('turn:next', () => this.loadGame()),
       this.ws.on('round:ended', () => this.loadGame()),
-      this.ws.on('round:started', () => this.loadGame()),
+      this.ws.on('round:started', () => {
+        this.decisionSent = false;
+        this.showWinner = false;
+        this.loadGame();
+      }),
       this.ws.on('continue:waiting', () => this.loadGame()),
       this.ws.on('game:ended', () => {
-        this.loadGame();
-        // Puedes redirigir a lobby o mostrar modal, etc.
+        // Redirigir al lobby cuando el juego termina
+        this.router.navigate(['/lobby']);
       })
     );
   }
+
 
   joinGameChannel() {
     this.ws.joinChannel(this.gameId);
@@ -88,5 +118,44 @@ export class GameComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     this.ws.leaveChannel(this.gameId);
     this.wsSubs.forEach((sub) => sub.unsubscribe());
+  }
+
+  onHit() {
+    if (!this.gameId) return;
+    this.gameService.hit(this.gameId).subscribe();
+  }
+  onStand() {
+    if (!this.gameId) return;
+    this.gameService.stand(this.gameId).subscribe();
+  }
+
+  toLobby() {
+    this.router.navigate(['/lobby']);
+  }
+
+  onContinueDecision(decision: boolean) {
+    this.continueLoading = true;
+    this.gameService.continueRound(this.gameId, decision).subscribe({
+      next: () => {
+        this.continueLoading = false;
+        this.decisionSent = true;
+        this.hasVoted = true;
+      },
+      error: () => {
+        this.continueLoading = false;
+      },
+    });
+  }
+
+  // --- Helpers para HTML estrictamente tipado ---
+
+  get playerList() {
+    return this.game?.currentRound?.players ?? [];
+  }
+
+  playerReady(playerId: string): boolean {
+    const round = this.game?.currentRound;
+    if (!round || !round.decisions) return false;
+    return round.decisions[playerId] !== undefined;
   }
 }

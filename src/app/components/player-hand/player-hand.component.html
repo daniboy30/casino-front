@@ -1,9 +1,23 @@
-<div class="flex gap-[-36px] md:gap-[-48px]">
-  <ng-container *ngFor="let card of player.cartas">
-    <app-card
-      [valor]="card?.valor"
-      [palo]="card?.palo"
-      [side]="showFront(card) && card ? 'front' : 'back'"
-    ></app-card>
-  </ng-container>
+<div class="flex flex-col items-center w-full">
+  <div class="relative h-32 w-[180px] md:h-40 md:w-[240px] lg:h-48 lg:w-[300px] mb-6">
+    <ng-container *ngFor="let card of player.cartas; let i = index; let total = count">
+      <app-card
+        [valor]="card?.valor"
+        [palo]="card?.palo"
+        [side]="showFront(card) && card ? 'front' : 'back'"
+        class="absolute"
+        [ngStyle]="{
+          left: getCardOffsetX(i, total),
+          top: getCardOffsetY(i),
+          'z-index': 10 + i
+        }"
+      ></app-card>
+    </ng-container>
+  </div>
+  <div class="w-full flex flex-col items-center justify-center">
+    <div class="text-center font-semibold text-white drop-shadow-xl text-xs md:text-base uppercase tracking-wider whitespace-nowrap">
+      {{ player.nombre }}
+    </div>
+    <ng-content></ng-content>
+  </div>
 </div>

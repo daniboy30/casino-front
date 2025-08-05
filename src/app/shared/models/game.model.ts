@@ -20,6 +20,8 @@ export interface RoundResponseDto {
   deckCount: number;
   turnSeatIndex: number;
   players: RoundPlayerResponseDto[];
+  gameStatus: 'in_progress' | 'between_rounds' | 'ended';
+  decisions?: { [userId: string]: boolean }; // <-- Nuevo campo opcional
 }
 
 export interface GameResponseDto {
@@ -36,7 +38,13 @@ export interface RoomPlayerDto {
   seatIndex: number;
 }
 
-export type RoomStatus = 'waiting_players' | 'waiting_start' | 'full' | 'in_game' | 'between_rounds' | 'ended';
+export type RoomStatus =
+  | 'waiting_players'
+  | 'waiting_start'
+  | 'full'
+  | 'in_game'
+  | 'between_rounds'
+  | 'ended';
 
 export interface RoomResponseDto {
   id: string;

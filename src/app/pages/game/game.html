@@ -1,21 +1,4 @@
-<div
-  class="
-    w-full
-    min-w-[98vw]
-    sm:min-w-[640px]
-    md:min-w-[900px]
-    lg:min-w-[1120px]
-    xl:min-w-[1320px]
-    max-w-[98vw]
-    mx-auto
-    flex
-    justify-center
-    h-[calc(100vh-4rem)]
-    items-center
-    overflow-x-auto
-    overflow-y-hidden
-  "
->
+<div>
   <ng-container *ngIf="!loading && game; else loadingTpl">
     <app-game-table
       [players]="game.currentRound?.players || []"
@@ -23,10 +6,118 @@
       [turnSeatIndex]="game.currentRound?.turnSeatIndex ?? 0"
       [isHost]="isHost"
       [roundStatus]="game.currentRound?.status ?? 'in_progress'"
+      (hit)="onHit()"
+      (stand)="onStand()"
     ></app-game-table>
   </ng-container>
   <ng-template #loadingTpl>
     <div class="text-center py-10 text-white/80">Cargando juego...</div>
   </ng-template>
   <div *ngIf="error" class="text-center py-10 text-red-500">{{ error }}</div>
+
+  <!-- MODAL GANADOR + CONTINUAR RONDA + ESTADO DE VOTOS -->
+  <div
+    *ngIf="showWinner && !(hasVoted || isHost)"
+    class="fixed inset-0 bg-black/60 flex items-center justify-center z-50"
+  >
+    <div class="bg-zinc-800 rounded-2xl p-8 flex flex-col items-center gap-6 shadow-xl border-2 border-yellow-400 min-w-[320px] max-w-xs">
+      <div class="text-xl font-black text-yellow-300 text-center mb-2 flex flex-col gap-2">
+        <span>🎉 FELICIDADES AL GANADOR{{ winners.length > 1 ? 'ES' : '' }}:</span>
+        <span class="text-yellow-100 tracking-widest">{{ winners.join(', ') }}</span>
+      </div>
+      <div class="text-lg font-semibold text-white mb-3 text-center">
+        ¿Jugar otra ronda?
+      </div>
+      <div class="flex gap-4">
+        <button
+          class="px-6 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white font-semibold shadow"
+          (click)="onContinueDecision(true)"
+          [disabled]="continueLoading"
+        >
+          Sí
+        </button>
+        <button
+          class="px-6 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white font-semibold shadow"
+          (click)="onContinueDecision(false)"
+          [disabled]="continueLoading"
+        >
+          No
+        </button>
+      </div>
+      <div *ngIf="continueLoading" class="mt-4 text-white text-sm">Enviando decisión...</div>
+      <!-- Estado de votos seguro para Angular estricto -->
+      <div class="w-full mt-3 flex flex-col gap-1">
+        <div
+          *ngFor="let player of playerList"
+          class="flex items-center gap-2"
+        >
+          <span class="font-semibold text-white text-sm">{{ player.nombre }}</span>
+          <span
+            *ngIf="playerReady(player.userId); else esperandoTpl"
+            class="text-green-400 font-bold text-xs"
+          >Listo</span
+          >
+          <ng-template #esperandoTpl>
+            <span class="text-yellow-300 font-semibold text-xs">Esperando...</span>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL de decisión y estado de votos para TODOS -->
+  <div
+    *ngIf="showWinner"
+    class="fixed inset-0 bg-black/60 flex items-center justify-center z-50"
+  >
+    <div class="bg-zinc-800 rounded-2xl p-8 flex flex-col items-center gap-6 shadow-xl border-2 border-yellow-400 min-w-[320px] max-w-xs">
+      <div class="text-xl font-black text-yellow-300 text-center mb-2 flex flex-col gap-2">
+        <span>🎉 FELICIDADES AL GANADOR{{ winners.length > 1 ? 'ES' : '' }}:</span>
+        <span class="text-yellow-100 tracking-widest">{{ winners.join(', ') }}</span>
+      </div>
+      <div class="text-lg font-semibold text-white mb-3 text-center">
+        <ng-container *ngIf="!isHost && !hasVoted; else esperandoTpl">
+          ¿Jugar otra ronda?
+        </ng-container>
+        <ng-template #esperandoTpl>
+          Esperando respuestas para siguiente ronda...
+        </ng-template>
+      </div>
+      <div class="flex gap-4" *ngIf="!isHost && !hasVoted">
+        <button
+          class="px-6 py-2 rounded-lg bg-green-500 hover:bg-green-600 text-white font-semibold shadow"
+          (click)="onContinueDecision(true)"
+          [disabled]="continueLoading"
+        >
+          Sí
+        </button>
+        <button
+          class="px-6 py-2 rounded-lg bg-red-500 hover:bg-red-600 text-white font-semibold shadow"
+          (click)="onContinueDecision(false)"
+          [disabled]="continueLoading"
+        >
+          No
+        </button>
+      </div>
+      <div *ngIf="continueLoading" class="mt-4 text-white text-sm">Enviando decisión...</div>
+      <!-- Lista de estado de votos para TODOS -->
+      <div class="w-full mt-3 flex flex-col gap-1">
+        <div
+          *ngFor="let player of playerList"
+          class="flex items-center gap-2"
+        >
+          <span class="font-semibold text-white text-sm">{{ player.nombre }}</span>
+          <span
+            *ngIf="playerReady(player.userId); else esperandoTpl2"
+            class="text-green-400 font-bold text-xs"
+          >Listo</span
+          >
+          <ng-template #esperandoTpl2>
+            <span class="text-yellow-300 font-semibold text-xs">Esperando...</span>
+          </ng-template>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </div>

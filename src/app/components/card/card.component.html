@@ -1,6 +1,14 @@
 <ng-container *ngIf="side === 'front' && valor && palo; else back">
-  <img [src]="getImageUrl(valor, palo)" class="w-16 md:w-24 rounded-xl border-2 border-yellow-400 shadow-lg bg-white" draggable="false" />
+  <img
+    [src]="getImageUrl(valor, palo)"
+    class="w-14 h-24 sm:w-20 sm:h-32 md:w-24 md:h-40 rounded-xl border-2 border-yellow-400 shadow-lg bg-white select-none"
+    draggable="false"
+  />
 </ng-container>
 <ng-template #back>
-  <img src="/cards/back.png" class="w-16 md:w-24 rounded-xl border-2 border-yellow-400 shadow-lg bg-white" draggable="false" />
+  <img
+    src="/cards/back.png"
+    class="w-14 h-24 sm:w-20 sm:h-32 md:w-24 md:h-40 rounded-xl border-2 border-yellow-400 shadow-lg bg-white select-none"
+    draggable="false"
+  />
 </ng-template>

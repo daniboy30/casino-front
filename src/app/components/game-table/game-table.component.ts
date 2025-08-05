@@ -1,16 +1,22 @@
-import { Component, Input } from '@angular/core';
-import { NgStyle, NgIf } from '@angular/common';
+import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
+import { NgIf, NgForOf, NgStyle } from '@angular/common';
 import { PlayerHandComponent } from '../player-hand/player-hand.component';
 import { ContinueRoundPromptComponent } from '../continue-round-prompt/continue-round-prompt.component';
+import { PlayerStateIconComponent } from '../player-state-icon/player-state-icon.component';
 
 @Component({
   selector: 'app-game-table',
   standalone: true,
   templateUrl: './game-table.component.html',
-  imports: [NgStyle, NgIf, PlayerHandComponent, ContinueRoundPromptComponent],
-  host: {
-    'class': 'block w-full h-full',
-  }
+  imports: [
+    NgIf,
+    NgForOf,
+    PlayerHandComponent,
+    ContinueRoundPromptComponent,
+    PlayerStateIconComponent,
+    NgStyle
+  ],
+  host: { 'class': 'block w-full h-full fixed inset-0 min-h-screen min-w-screen z-0' }
 })
 export class GameTableComponent {
   @Input() players: any[] = [];
@@ -19,8 +25,38 @@ export class GameTableComponent {
   @Input() isHost: boolean = false;
   @Input() roundStatus: 'in_progress' | 'ended' = 'in_progress';
 
+  @Output() hit = new EventEmitter<void>();
+  @Output() stand = new EventEmitter<void>();
+
+  isMobile = window.innerWidth < 700;
+
+  @HostListener('window:resize')
+  onResize() {
+    this.isMobile = window.innerWidth < 700;
+  }
+
+  get turnPlayer() {
+    return this.players[this.turnSeatIndex] || null;
+  }
+
+  get isCurrentPlayerTurn(): boolean {
+    return (
+      !!this.turnPlayer &&
+      this.turnPlayer.userId === this.currentPlayerId &&
+      this.turnPlayer.state === 'jugando' &&
+      this.roundStatus === 'in_progress'
+    );
+  }
+
   get seatPositions() {
     const n = this.players.length;
+    if (this.isMobile) {
+      return Array.from({ length: n }, (_, i) => ({
+        left: '50%',
+        top: `${18 + i * (64 / (n - 1 || 1))}%`,
+        transform: 'translate(-50%, -50%)'
+      }));
+    }
     if (n === 1) return [{ left: '50%', top: '60%', transform: 'translate(-50%, -50%)' }];
     if (n === 2) return [
       { left: '65%', top: '65%', transform: 'translate(-50%, -50%)' },
@@ -61,39 +97,5 @@ export class GameTableComponent {
       { left: '26%', top: '61%', transform: 'translate(-50%, -50%)' },
       { left: '13%', top: '30%', transform: 'translate(-50%, -50%)' },
     ];
-  }
-
-  /**
-   * Devuelve los jugadores rotados, para que el de turno esté en seat 0.
-   */
-  get rotatedPlayers() {
-    if (!this.players.length) return [];
-    const idx = this.turnSeatIndex ?? 0;
-    return [
-      ...this.players.slice(idx),
-      ...this.players.slice(0, idx)
-    ];
-  }
-
-  get turnPlayer() {
-    return this.players[this.turnSeatIndex];
-  }
-
-  get isCurrentPlayerTurn(): boolean {
-    return (
-      !!this.turnPlayer &&
-      this.turnPlayer.userId === this.currentPlayerId &&
-      this.turnPlayer.state === 'jugando' &&
-      this.roundStatus === 'in_progress'
-    );
-  }
-
-  plantarse() {
-    // TODO: conecta a tu lógica
-    console.log("Plantarse action triggered");
-  }
-  pedir() {
-    // TODO: conecta a tu lógica
-    console.log("Pedir action triggered");
   }
 }

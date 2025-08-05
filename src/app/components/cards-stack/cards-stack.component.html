@@ -1,9 +1,0 @@
-<div class="flex space-x-[-2.3rem] md:space-x-[-2.8rem] pl-0">
-  @for (card of cartas; track $index) {
-    <app-card
-      [side]="getCardSide(card)"
-      [valor]="card?.valor"
-      [palo]="card?.palo"
-    ></app-card>
-  }
-</div>

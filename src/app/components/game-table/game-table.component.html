@@ -1,59 +1,47 @@
-<!-- Debug Visual arriba a la izquierda -->
-<div class="fixed top-0 left-0 text-yellow-300 bg-black/90 p-2 z-50 text-xs font-mono max-w-xs whitespace-pre pointer-events-none select-text">
-  currentPlayerId: {{ currentPlayerId }}
-  isHost: {{ isHost }}
-  turnSeatIndex: {{ turnSeatIndex }}
-  turnUserId: {{ turnPlayer?.userId }}
-  isCurrentPlayerTurn: {{ isCurrentPlayerTurn }}
-  turnState: {{ turnPlayer?.state }}
-  turnPuntos: {{ turnPlayer?.puntos }}
-  showPrompt: {{ isCurrentPlayerTurn }}
-</div>
-
-<!-- Texto grande en medio arriba -->
-<div class="absolute left-1/2 top-12 -translate-x-1/2 z-20">
-  <div class="rounded-xl border-2 border-yellow-400 bg-black/80 px-12 py-4 text-3xl md:text-4xl font-bold text-white shadow-xl flex items-center justify-center">
-    ES TURNO DE <span class="ml-2 text-yellow-400">{{ turnPlayer?.nombre || '-' }}</span>
-  </div>
-</div>
-
-<!-- Mesa de juego -->
 <div
-  class="relative w-full h-full max-w-[1400px] max-h-[780px] mx-auto rounded-2xl shadow-2xl border-4 border-yellow-400 overflow-hidden flex items-center justify-center"
+  class="relative w-full h-full min-h-screen min-w-screen overflow-hidden"
   style="background: url('/bg_game.png') center/cover no-repeat;"
 >
-  <!-- PROMPT pedir/plantar SOLO si es su turno -->
-  <app-continue-round-prompt
-    *ngIf="isCurrentPlayerTurn"
-    [player]="turnPlayer"
-    class="absolute left-1/2 top-32 z-50 -translate-x-1/2"
-    (hit)="pedir()"
-    (stand)="plantarse()"
-  ></app-continue-round-prompt>
-
-  <!-- Renderizar todos los jugadores rotados -->
-  @for (player of rotatedPlayers; track player.userId; let i = $index) {
+  <ng-container *ngFor="let player of players; let i = index">
     <div
-      class="absolute flex flex-col items-center transition-all duration-500"
+      class="absolute flex flex-col items-center z-10"
       [ngStyle]="{
         left: seatPositions[i].left,
         top: seatPositions[i].top,
-        transform: seatPositions[i].transform,
-        zIndex: 10 + i
+        transform: seatPositions[i].transform
       }"
+      style="min-width:120px;"
     >
       <app-player-hand
         [player]="player"
         [isHost]="isHost"
         [isCurrentPlayer]="player.userId === currentPlayerId"
         [roundStatus]="roundStatus"
-      ></app-player-hand>
-      <div class="text-center mt-1 font-semibold text-white drop-shadow-xl text-sm md:text-base">
-        {{ player.nombre }}
-      </div>
-      <div *ngIf="player.puntos > 0" class="text-yellow-400 text-center text-lg font-bold mt-1">
-        {{ player.puntos }}
-      </div>
+      >
+        <!-- Icono de estado: solo muestra durante la ronda si plantado o es el turno -->
+        <app-player-state-icon
+          [state]="player.state"
+          [isTurn]="turnPlayer?.userId === player.userId && roundStatus === 'in_progress'"
+          [showFinal]="
+          isHost ||
+          roundStatus === 'ended' ||
+          player.userId === currentPlayerId"
+          class="block mt-1"
+        ></app-player-state-icon>
+
+        <div *ngIf="player.puntos > 0 && (isHost || roundStatus === 'ended' || player.userId === currentPlayerId)"
+             class="text-yellow-400 text-center text-lg font-bold mt-1 drop-shadow">
+          {{ player.puntos }}
+        </div>
+      </app-player-hand>
     </div>
-  }
+  </ng-container>
+
+  <app-continue-round-prompt
+    *ngIf="isCurrentPlayerTurn"
+    [player]="turnPlayer"
+    class="absolute left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2"
+    (hit)="hit.emit()"
+    (stand)="stand.emit()"
+  ></app-continue-round-prompt>
 </div>
