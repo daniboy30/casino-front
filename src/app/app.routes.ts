@@ -38,12 +38,26 @@ export const routes: Routes = [
       {
         path: 'room/:id',
         loadComponent: () =>
-          import('./pages/room/room').then((m) => m.Room),
+          import('./layouts/game-layout').then((m) => m.GameLayout),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./pages/room/room').then((m) => m.Room),
+          }
+        ]
       },
       {
         path: 'game/:id',
         loadComponent: () =>
-          import('./pages/game/game').then((m) => m.GameComponent),
+          import('./layouts/game-layout').then((m) => m.GameLayout),
+        children: [
+          {
+            path: '',
+            loadComponent: () =>
+              import('./pages/game/game').then((m) => m.GameComponent),
+          }
+        ]
       },
     ],
   },

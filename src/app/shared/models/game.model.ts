@@ -21,7 +21,7 @@ export interface RoundResponseDto {
   turnSeatIndex: number;
   players: RoundPlayerResponseDto[];
   gameStatus: 'in_progress' | 'between_rounds' | 'ended';
-  decisions?: { [userId: string]: boolean }; // <-- Nuevo campo opcional
+  decisions?: { [userId: string]: boolean }; 
 }
 
 export interface GameResponseDto {

@@ -26,6 +26,7 @@ export class GameComponent implements OnInit, OnDestroy {
   continueLoading = false;
   decisionSent = false;
   hasVoted = false;
+  recentDecisions: { playerName: string; decision: boolean; timestamp: number }[] = [];
 
   constructor(
     private gameService: GameService,
@@ -66,8 +67,6 @@ export class GameComponent implements OnInit, OnDestroy {
           !!(game.currentRound?.decisions && game.currentRound.decisions[this.currentPlayerId] !== undefined);
         this.checkWinners();
         this.loading = false;
-
-        // SOLO SI el estado del juego es ended, redirige a lobby
         if (this.game?.currentRound?.gameStatus === 'ended') {
           this.router.navigate(['/lobby']);
         }
@@ -102,9 +101,28 @@ export class GameComponent implements OnInit, OnDestroy {
         this.showWinner = false;
         this.loadGame();
       }),
-      this.ws.on('continue:waiting', () => this.loadGame()),
+      this.ws.on('continue:waiting', (data) => {
+        if (data && data.decisions) {
+          const previousReadyPlayers = this.playerList.filter(p => this.playerReady(p.userId));
+          this.loadGame();
+          
+          setTimeout(() => {
+            const newReadyPlayers = this.playerList.filter(p => this.playerReady(p.userId));
+            const newPlayers = newReadyPlayers.filter(newPlayer => 
+              !previousReadyPlayers.some(prevPlayer => prevPlayer.userId === newPlayer.userId)
+            );
+            
+            newPlayers.forEach(player => {
+              if (player.userId !== this.currentPlayerId) { // No mostrar para el jugador actual
+                this.addRecentDecision(player.nombre, true); // Asumimos que sí quiere jugar
+              }
+            });
+          }, 100);
+        } else {
+          this.loadGame();
+        }
+      }),
       this.ws.on('game:ended', () => {
-        // Redirigir al lobby cuando el juego termina
         this.router.navigate(['/lobby']);
       })
     );
@@ -140,6 +158,11 @@ export class GameComponent implements OnInit, OnDestroy {
         this.continueLoading = false;
         this.decisionSent = true;
         this.hasVoted = true;
+        
+        const currentPlayer = this.playerList.find(p => p.userId === this.currentPlayerId);
+        if (currentPlayer) {
+          this.addRecentDecision(currentPlayer.nombre, decision);
+        }
       },
       error: () => {
         this.continueLoading = false;
@@ -147,7 +170,6 @@ export class GameComponent implements OnInit, OnDestroy {
     });
   }
 
-  // --- Helpers para HTML estrictamente tipado ---
 
   get playerList() {
     return this.game?.currentRound?.players ?? [];
@@ -157,5 +179,34 @@ export class GameComponent implements OnInit, OnDestroy {
     const round = this.game?.currentRound;
     if (!round || !round.decisions) return false;
     return round.decisions[playerId] !== undefined;
+  }
+
+  get progressPercentage(): number {
+    const totalPlayers = this.playerList.length;
+    if (totalPlayers === 0) return 0;
+    const playersReady = this.playerList.filter(p => this.playerReady(p.userId)).length;
+    return (playersReady / totalPlayers) * 100;
+  }
+
+  get playersReadyCount(): number {
+    return this.playerList.filter(p => this.playerReady(p.userId)).length;
+  }
+
+  addRecentDecision(playerName: string, decision: boolean) {
+    this.recentDecisions.unshift({
+      playerName,
+      decision,
+      timestamp: Date.now()
+    });
+    
+    if (this.recentDecisions.length > 3) {
+      this.recentDecisions = this.recentDecisions.slice(0, 3);
+    }
+    
+    setTimeout(() => {
+      this.recentDecisions = this.recentDecisions.filter(d => 
+        Date.now() - d.timestamp < 5000
+      );
+    }, 5000);
   }
 }

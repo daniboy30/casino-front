@@ -25,7 +25,6 @@ export class Lobby implements OnInit, OnDestroy {
   createRoomError = '';
   createRoomFieldErrors: Record<string, string> = {};
   alerts: { text: string; type: 'info' | 'success' | 'error' }[] = [];
-  roomImages: Record<string, string> = {};
 
   constructor(
     private roomService: RoomService,
@@ -52,7 +51,6 @@ export class Lobby implements OnInit, OnDestroy {
     this.roomService.fetchAvailableRooms().subscribe({
       next: rooms => {
         this.rooms = Array.isArray(rooms) ? rooms : [];
-        this.assignRoomImages();
         this.loading = false;
         this.cdr.markForCheck();
       },
@@ -63,20 +61,28 @@ export class Lobby implements OnInit, OnDestroy {
     });
   }
 
-  assignRoomImages() {
-    this.roomImages = {};
-    for (const room of this.rooms) {
-      const count = Math.max(0, Math.min(room.players.length, 7));
-      const imgNum = Math.floor(Math.random() * 4) + 1;
-      this.roomImages[room.id] = `/boards/${count}/${imgNum}.png`;
-    }
-  }
-
   joinRoom(room: RoomResponseDto) {
     this.roomService.joinRoom({ roomId: room.id }).subscribe({
       next: res => this.router.navigate(['/room', res.id]),
       error: err => {
         this.addAlert(err?.error?.message || 'No se pudo unir a la sala', 'error');
+      }
+    });
+  }
+
+  createRoomDirect() {
+    this.loadingCreate = true;
+    // Generar nombre automático para la mesa
+    const randomName = `Mesa ${Math.floor(Math.random() * 1000) + 1}`;
+    
+    this.roomService.createRoom({ name: randomName }).subscribe({
+      next: res => {
+        this.loadingCreate = false;
+        this.router.navigate(['/room', res.id]);
+      },
+      error: err => {
+        this.loadingCreate = false;
+        this.addAlert(err?.error?.message || 'Error al crear sala', 'error');
       }
     });
   }

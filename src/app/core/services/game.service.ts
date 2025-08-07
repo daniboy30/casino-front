@@ -26,10 +26,10 @@ export class GameService {
           const round = res.data;
           return {
             id: round.gameId,
-            roomId: round.roomId ?? '',      // <-- cambia aquí
+            roomId: round.roomId ?? '',      
             status: round.status as 'in_progress' | 'between_rounds' | 'ended',
             currentRound: round,
-            hostId: round.hostId ?? '',      // <-- cambia aquí
+            hostId: round.hostId ?? '',      
           } as GameResponseDto;
         })
       );

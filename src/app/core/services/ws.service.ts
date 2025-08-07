@@ -20,7 +20,6 @@ const SOCKET_EVENTS = [
 @Injectable({ providedIn: 'root' })
 export class WsService {
   private socket: Socket;
-  // Mapa de Subject por cada evento
   events: Record<string, Subject<any>> = {};
 
   constructor(private zone: NgZone) {
@@ -29,12 +28,10 @@ export class WsService {
       autoConnect: true,
     });
 
-    // Inicializa cada evento como Subject
     for (const event of SOCKET_EVENTS) {
       this.events[event] = new Subject<any>();
     }
 
-    // Escucha todos los eventos que llegan del servidor
     this.socket.onAny((event: string, ...args: any[]) => {
       console.log('[SOCKET][CLIENT][onAny] Recibido:', event, ...args);
       this.zone.run(() => {
@@ -47,19 +44,16 @@ export class WsService {
 
   on(event: string, callback: (payload: any) => void): Subscription {
     if (!this.events[event]) {
-      // Si intentas suscribir un evento que no existe, lo crea
       this.events[event] = new Subject<any>();
     }
     return this.events[event].subscribe(callback);
   }
 
-  /** Unirse a un canal (por ejemplo el gameId de la partida) */
   joinChannel(channelName: string) {
     console.log('[SOCKET][CLIENT] Emitiendo joinChannel:', channelName);
     this.socket.emit('joinChannel', channelName);
   }
 
-  /** Salir de un canal (ej: al salir del gameId de la partida) */
   leaveChannel(channelName: string) {
     console.log('[SOCKET][CLIENT] Emitiendo leaveChannel:', channelName);
     this.socket.emit('leaveChannel', channelName);

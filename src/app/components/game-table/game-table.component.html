@@ -1,46 +1,68 @@
-<div
-  class="relative w-full h-full min-h-screen min-w-screen overflow-hidden"
-  style="background: url('/bg_game.png') center/cover no-repeat;"
->
-  <ng-container *ngFor="let player of players; let i = index">
-    <div
-      class="absolute flex flex-col items-center z-10"
-      [ngStyle]="{
-        left: seatPositions[i].left,
-        top: seatPositions[i].top,
-        transform: seatPositions[i].transform
-      }"
-      style="min-width:120px;"
-    >
-      <app-player-hand
-        [player]="player"
-        [isHost]="isHost"
-        [isCurrentPlayer]="player.userId === currentPlayerId"
-        [roundStatus]="roundStatus"
-      >
-        <!-- Icono de estado: solo muestra durante la ronda si plantado o es el turno -->
-        <app-player-state-icon
-          [state]="player.state"
-          [isTurn]="turnPlayer?.userId === player.userId && roundStatus === 'in_progress'"
-          [showFinal]="
-          isHost ||
-          roundStatus === 'ended' ||
-          player.userId === currentPlayerId"
-          class="block mt-1"
-        ></app-player-state-icon>
+<div class="relative w-full h-full min-h-screen min-w-screen overflow-hidden flex items-center justify-center"
+     style="background: linear-gradient(135deg, var(--charcoal-dark) 0%, var(--casino-green-dark) 40%, var(--charcoal-dark) 100%);">
 
-        <div *ngIf="player.puntos > 0 && (isHost || roundStatus === 'ended' || player.userId === currentPlayerId)"
-             class="text-yellow-400 text-center text-lg font-bold mt-1 drop-shadow">
-          {{ player.puntos }}
-        </div>
-      </app-player-hand>
+  <div class="relative casino-gradient-main rounded-full shadow-2xl"
+       style="width: min(90vw, 90vh, 800px); aspect-ratio: 1; border: 8px solid var(--gold-dark);">
+    
+    <div class="absolute inset-[5%] border-2 rounded-full opacity-60" style="border-color: var(--gold-main);"></div>
+    <div class="absolute inset-[15%] border rounded-full opacity-40" style="border-color: var(--gold-light);"></div>
+    
+    <div class="absolute inset-0 flex items-center justify-center">
+      <div class="w-24 h-24 rounded-full premium-gradient flex items-center justify-center shadow-lg">
+        <span class="text-4xl" style="color: var(--charcoal-dark);">🎰</span>
+      </div>
     </div>
-  </ng-container>
+
+    <ng-container *ngFor="let player of players; let i = index">
+      <div
+        class="absolute flex flex-col items-center z-20 transition-all duration-300"
+        [ngStyle]="{
+          left: seatPositions[i].left,
+          top: seatPositions[i].top,
+          transform: seatPositions[i].transform
+        }"
+        style="min-width:120px;"
+      >
+        <div class="relative p-1 rounded-lg shadow-lg border-2 transition-all duration-300"
+             [ngClass]="{
+               'player-active': turnPlayer?.userId === player.userId && roundStatus === 'in_progress',
+               'player-stand': player.state === 'plantado',
+               'player-bust': player.state === 'bust',
+               'player-blackjack': player.state === 'bj'
+             }"
+             style="background: linear-gradient(45deg, var(--charcoal-main), var(--charcoal-light)); border-color: var(--gold-main); min-height: 60px; max-width: 140px;">
+
+          <app-player-hand
+            [player]="player"
+            [isHost]="isHost"
+            [isCurrentPlayer]="player.userId === currentPlayerId"
+            [roundStatus]="roundStatus"
+          >
+            <app-player-state-icon
+              [state]="player.state"
+              [isTurn]="turnPlayer?.userId === player.userId && roundStatus === 'in_progress'"
+              [showFinal]="
+              isHost ||
+              roundStatus === 'ended' ||
+              player.userId === currentPlayerId"
+              class="block mt-1"
+            ></app-player-state-icon>
+
+            <div *ngIf="player.puntos > 0 && (isHost || roundStatus === 'ended' || player.userId === currentPlayerId)"
+                 class="text-center text-xs font-bold mt-1 px-1 py-1 rounded"
+                 style="color: var(--gold-light); text-shadow: 1px 1px 2px rgba(0,0,0,0.8); background: rgba(0,0,0,0.4);">
+              {{ player.puntos }} pts
+            </div>
+          </app-player-hand>
+        </div>
+      </div>
+    </ng-container>
 
   <app-continue-round-prompt
     *ngIf="isCurrentPlayerTurn"
     [player]="turnPlayer"
-    class="absolute left-1/2 top-1/2 z-50 -translate-x-1/2 -translate-y-1/2"
+    class="absolute left-1/2 z-50 -translate-x-1/2 scale-75"
+    style="bottom: -80px;"
     (hit)="hit.emit()"
     (stand)="stand.emit()"
   ></app-continue-round-prompt>

@@ -6,10 +6,7 @@ import { AuthService } from '../../core/services/auth.service';
 @Component({
   selector: 'app-landing',
   standalone: true,
-  imports: [
-    RouterLink,
-    AsyncPipe
-  ],
+  imports: [RouterLink, AsyncPipe],
   templateUrl: './landing.html',
 })
 export class Landing {

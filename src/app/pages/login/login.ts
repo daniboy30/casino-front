@@ -16,7 +16,7 @@ export class Login {
   loading = false;
   error = '';
   fieldErrors: Record<string, string> = {};
-  registered = false; // para mostrar el mensaje de éxito
+  registered = false; 
 
   constructor(
     private fb: FormBuilder,
@@ -33,8 +33,8 @@ export class Login {
       if (params['registered'] === 'true') {
         this.registered = true;
         setTimeout(() => {
-          this.registered = false; // Solo borra el mensaje localmente
-        }, 2000); // o el tiempo que quieras mostrar el mensaje
+          this.registered = false; 
+        }, 1000); // o el tiempo que quieras mostrar el mensaje
       }
     });
   }

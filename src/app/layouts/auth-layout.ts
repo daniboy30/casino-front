@@ -11,13 +11,12 @@ import { AuthService } from '../core/services/auth.service';
 })
 export class AuthLayout {
   private auth = inject(AuthService);
-  user$ = this.auth.userChanges$; // Observable<User | null>
+  user$ = this.auth.userChanges$; 
 
   logout() {
     this.auth.logout().subscribe();
   }
 
-  /** Nombre completo capitalizado (solo primer nombre y primer apellido) */
   getName(name?: string | null): string {
     if (!name) return '...';
     const [first, ...rest] = name.trim().split(' ');

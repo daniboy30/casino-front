@@ -11,58 +11,38 @@
   </div>
 </div>
 
-<!-- Imagen de fondo full -->
-<div class="fixed inset-0 w-full h-full">
-  <img
-    [src]="backgroundUrl"
-    class="w-full h-full object-cover fixed inset-0 z-0 pointer-events-none select-none"
-    alt="Fondo sala"
-    draggable="false"
-  />
+<!-- Fondo con gradiente casino -->
+<div class="fixed inset-0 w-full h-full z-0 pointer-events-none select-none"
+     style="background: linear-gradient(135deg, var(--charcoal-dark) 0%, var(--casino-green-dark) 40%, var(--charcoal-dark) 100%);">
+</div>
 
-  <!-- Overlay de los asientos SOLO para jugadores -->
-  <div class="absolute inset-0 z-10 pointer-events-none">
-    <ng-container *ngFor="let player of room?.players || []">
-      <div
-        class="absolute flex flex-col items-center justify-center pointer-events-none"
-        [style.left]="getSeatPosition(player.seatIndex).left"
-        [style.top]="getSeatPosition(player.seatIndex).top"
-        style="width:110px; height:110px;"
-      >
-        <div class="rounded-full bg-yellow-700/80 w-34 h-28 flex items-center justify-center border-4 border-yellow-300 shadow-lg">
-          <span class="text-white font-bold text-center text-xs">{{ player.name }}</span>
+<!-- Jugadores en fila horizontal arriba - Avatares extra grandes y rojos -->
+<div class="absolute top-20 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
+  <div class="flex items-center justify-center gap-10 px-4">
+    <ng-container *ngFor="let player of room?.players || []; let i = index">
+      <div class="flex flex-col items-center pointer-events-none">
+        <!-- Forma de cuerpo humano extra grande y roja -->
+        <div class="relative flex flex-col items-center space-y-3">
+          <!-- Cabeza extra grande y roja -->
+          <div class="w-20 h-20 rounded-full bg-gradient-to-b from-red-400 to-red-600 border-4 border-red-300 shadow-xl flex items-center justify-center">
+            <span class="text-3xl">👤</span>
+          </div>
+          <!-- Cuerpo extra grande y rojo -->
+          <div class="w-24 h-28 bg-gradient-to-b from-red-500 to-red-700 rounded-t-full rounded-b-lg border-4 border-red-300 shadow-xl flex items-center justify-center px-3">
+            <span class="text-blue-100 font-bold text-center text-lg leading-tight break-words">{{ player.name }}</span>
+          </div>
+          <!-- Indicador de conexión extra grande -->
+          <div class="w-5 h-5 rounded-full bg-green-400 border-2 border-green-300 shadow-sm animate-pulse"></div>
         </div>
       </div>
     </ng-container>
   </div>
 </div>
 
-<!-- Panel central arriba (centrado horizontal, pegado arriba) -->
-<div class="fixed left-1/2 top-10 -translate-x-1/2 z-20 pointer-events-none w-full flex justify-center">
-  <div class="w-full max-w-md bg-black/80 rounded-2xl shadow-lg px-6 pt-6 pb-4 border border-white/10 pointer-events-auto">
-    <div class="flex flex-wrap items-center gap-2 mb-3">
-      <h2 class="text-2xl font-serif font-bold text-[#FFD700] drop-shadow tracking-tight leading-6">
-        {{ room?.name || '' }}
-      </h2>
-      <span *ngIf="isHost" class="px-3 py-1 bg-[#FFD700]/90 rounded-lg text-black font-semibold text-xs">Anfitrión</span>
-      <span class="ml-auto text-xs text-white/70">ID: {{ room?.id || '' }}</span>
-    </div>
-    <div>
-      <div class="text-white font-bold text-lg mb-2">
-        Jugadores ({{ (room?.players?.length || 0) }}/7)
-      </div>
-      <div class="grid grid-cols-3 gap-2 mb-3">
-        <ng-container *ngFor="let p of room?.players || []">
-          <div class="text-white bg-black/60 px-3 py-1 rounded-lg font-mono text-base text-center truncate">{{ p.name }}</div>
-        </ng-container>
-      </div>
-    </div>
-    <div class="flex justify-between mt-5 gap-3">
-      <button *ngIf="isHost"
-              (click)="deleteRoom()"
-              class="px-5 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold shadow transition-all">
-        Eliminar sala
-      </button>
+<!-- Panel central mucho más abajo de los monitos -->
+<div class="absolute top-80 left-1/2 -translate-x-1/2 z-20 pointer-events-none w-full flex justify-center">
+  <div class="bg-black/80 rounded-2xl shadow-lg px-6 py-4 border border-white/10 pointer-events-auto">
+    <div class="flex justify-center gap-3">
       <button *ngIf="!isHost"
               (click)="leaveRoom()"
               class="bg-[#FFD700] hover:bg-yellow-300 text-black font-bold rounded-xl px-5 py-2 shadow transition-all">
@@ -72,11 +52,38 @@
       <button
         *ngIf="isHost && (room?.players?.length || 0) >= 4 && room?.status !== 'in_game'"
         (click)="startGame()"
-        class="ml-auto px-6 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold shadow transition"
+        class="px-6 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white font-bold shadow transition"
       >
         Iniciar partida
       </button>
     </div>
+    
+    <!-- Información del anfitrión debajo del botón -->
+    <div *ngIf="isHost" class="mt-4 text-center">
+      <div class="text-white font-bold text-lg">{{ room?.name }}</div>
+      <div class="text-yellow-300 font-semibold text-sm"> Eres el anfitrión</div>
+      
+      <!-- Barra de progreso de jugadores -->
+      <div class="w-full max-w-xs mx-auto mt-3">
+        <div class="flex justify-between text-xs mb-1 text-white">
+          <span>{{ (room?.players?.length || 0) }}/7 jugadores</span>
+          <span [ngClass]="{'text-green-400': (room?.players?.length || 0) >= 4, 'text-red-400': (room?.players?.length || 0) < 4}">
+            {{ (room?.players?.length || 0) >= 4 ? '✓ Listo' : 'Min: 4' }}
+          </span>
+        </div>
+        <div class="w-full bg-gray-600 rounded-full h-2">
+          <div class="h-full transition-all duration-500 rounded-full"
+               [style.width.%]="((room?.players?.length || 0) / 7) * 100"
+               [ngClass]="{
+                 'bg-red-500': (room?.players?.length || 0) < 4,
+                 'bg-yellow-500': (room?.players?.length || 0) >= 4 && (room?.players?.length || 0) < 6,
+                 'bg-green-500': (room?.players?.length || 0) >= 6
+               }">
+          </div>
+        </div>
+      </div>
+    </div>
+    
     <div *ngIf="!loading && error" class="text-red-500 font-bold mt-4 text-center">{{ error }}</div>
   </div>
 </div>

@@ -18,17 +18,14 @@ export class AuthService {
   #http = inject(HttpClient);
   #router = inject(Router);
 
-  // Estado local reactivo con datos del usuario (User)
   private _user$ = new BehaviorSubject<User | null>(this.getUserFromStorage());
   public userChanges$ = this._user$.asObservable();
 
-  // Carga desde localStorage
   private getUserFromStorage(): User | null {
     const data = localStorage.getItem('user');
     return data ? JSON.parse(data) : null;
   }
 
-  // Getter directo del usuario
   get user(): User | null {
     return this._user$.value;
   }
@@ -37,7 +34,6 @@ export class AuthService {
     return this.user?.id ?? null;
   }
 
-  /** Carga el usuario (memoria > storage > fetch /me) */
   loadUser(): Observable<User | null> {
     if (this.user) return of(this.user);
     const user = this.getUserFromStorage();
@@ -48,7 +44,6 @@ export class AuthService {
     return this.fetchMe().pipe(tap(user => this._user$.next(user)));
   }
 
-  /** Hace fetch a /me y actualiza memoria + localStorage */
   fetchMe(): Observable<User> {
     return this.#http.get<FetchMeResponse>(`${environment.apiBaseUrl}/me`).pipe(
       map(res => {
@@ -60,7 +55,6 @@ export class AuthService {
     );
   }
 
-  /** Login con credenciales, guarda token, luego hace fetch del usuario */
   login(data: AuthLoginRequest): Observable<void> {
     return this.#http.post<AuthLoginResponse>(`${environment.apiBaseUrl}/login`, data).pipe(
       tap(res => localStorage.setItem('access_token', res.data.token)),
@@ -69,14 +63,12 @@ export class AuthService {
     );
   }
 
-  /** Registro, luego hace fetch del usuario */
   register(data: AuthRegisterRequest): Observable<void> {
     return this.#http.post<AuthRegisterResponse>(`${environment.apiBaseUrl}/register`, data).pipe(
       mapTo(void 0)
     );
   }
 
-  /** Cierra sesión desde backend y limpia memoria */
   logout(): Observable<void> {
     return this.#http.post(`${environment.apiBaseUrl}/logout`, {}).pipe(
       tap(() => {
@@ -87,13 +79,11 @@ export class AuthService {
     );
   }
 
-  /** Cierra sesión forzadamente (sin llamar al backend) */
   forceLogout() {
     this.clearSession();
     this.#router.navigate(['/login'], { replaceUrl: true });
   }
 
-  /** Limpia almacenamiento y estado */
   private clearSession() {
     localStorage.removeItem('access_token');
     localStorage.removeItem('user');

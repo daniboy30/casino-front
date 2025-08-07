@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, HostListener } from '@angular/core';
-import { NgIf, NgForOf, NgStyle } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { PlayerHandComponent } from '../player-hand/player-hand.component';
 import { ContinueRoundPromptComponent } from '../continue-round-prompt/continue-round-prompt.component';
 import { PlayerStateIconComponent } from '../player-state-icon/player-state-icon.component';
@@ -9,12 +9,10 @@ import { PlayerStateIconComponent } from '../player-state-icon/player-state-icon
   standalone: true,
   templateUrl: './game-table.component.html',
   imports: [
-    NgIf,
-    NgForOf,
+    CommonModule,
     PlayerHandComponent,
     ContinueRoundPromptComponent,
-    PlayerStateIconComponent,
-    NgStyle
+    PlayerStateIconComponent
   ],
   host: { 'class': 'block w-full h-full fixed inset-0 min-h-screen min-w-screen z-0' }
 })

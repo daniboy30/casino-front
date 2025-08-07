@@ -22,17 +22,16 @@ export class Room implements OnInit, OnDestroy {
   userId: string | null = null;
   isHost = false;
   alerts: { text: string; type: 'info' | 'success' | 'error' }[] = [];
-  backgroundUrl = '';
   private roomId: string = '';
 
   seatPositions = [
-    { left: '80.7%', top: '45.5%' },  // index 0 (derecha)
-    { left: '70.5%', top: '55.7%' },  // index 1
-    { left: '58.5%', top: '60%' },    // index 2
-    { left: '44.5%', top: '62%' },    // index 3 (centro)
-    { left: '31.6%', top: '60.2%' },  // index 4
-    { left: '20.8%', top: '54%' },    // index 5
-    { left: '12.5%', top: '43.5%' },  // index 6 (izquierda)
+    { left: '80.7%', top: '45.5%' },  
+    { left: '70.5%', top: '55.7%' },   
+    { left: '58.5%', top: '60%' },     
+    { left: '44.5%', top: '62%' },    
+    { left: '31.6%', top: '60.2%' },   
+    { left: '20.8%', top: '54%' },     
+    { left: '12.5%', top: '43.5%' },   
   ];
 
   constructor(
@@ -56,7 +55,6 @@ export class Room implements OnInit, OnDestroy {
       this.ws.on('room:updated', () => this.fetchRoom(this.roomId)),
       this.ws.on('room:joined', (payload) => this.addAlert(`${payload.userName} se ha unido a la sala`, 'info')),
       this.ws.on('room:leave', (payload) => this.addAlert(`${payload.userName} salió de la sala`, 'info')),
-      // CORREGIDO: usa el gameId del payload, no el roomId
       this.ws.on('room:started', (payload) => {
         console.log("ha iniciado")
         this.addAlert('La partida ha comenzado. Redirigiendo...', 'success');
@@ -75,7 +73,6 @@ export class Room implements OnInit, OnDestroy {
     this.roomService.fetchCurrentRoom(roomId).subscribe({
       next: (room) => {
         this.room = room;
-        this.backgroundUrl = `/rooms/${room.backgroundIndex}.png`;
         this.isHost = (this.userId !== null && room.hostId === this.userId);
         this.loading = false;
       },
@@ -89,6 +86,21 @@ export class Room implements OnInit, OnDestroy {
 
   getSeatPosition(seatIndex: number) {
     return this.seatPositions[seatIndex];
+  }
+
+  getPlayerPosition(index: number) {
+    const totalPlayers = this.room?.players?.length || 1;
+    const angle = (index * 360) / totalPlayers;
+    const radius = 35; 
+    
+    const radian = (angle - 90) * (Math.PI / 180); // -90 para empezar arriba
+    const x = 50 + Math.cos(radian) * radius; // Centro + desplazamiento
+    const y = 50 + Math.sin(radian) * radius;
+    
+    return {
+      left: `${x}%`,
+      top: `${y}%`
+    };
   }
 
   startGame() {
